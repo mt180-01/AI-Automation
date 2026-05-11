@@ -14,7 +14,8 @@ This is a browser-based demo of a **multi-step AI agent** that automates trade f
 |------|-------|-------------------|----------------|
 | **Step 1** | Lead Generation Agent | Finds a contact at the company, enriches their data, creates a CRM deal, and books a meeting | **Apollo** (lead enrichment) + **HubSpot** (CRM deal creation) |
 | **Step 2** | Underwriting Agent | Pulls the company's financial data, checks Companies House registration, calculates a credit score, and sets a credit limit | **CreditSafe** (financials + credit score) + **Companies House** (registration check) |
-| **Step 3** | Invoice Agent | Creates a product record in the inventory system and generates a Xero-ready sales invoice with line items, VAT, and due date | **CIN7** (inventory/product record) + **Xero** (accounting invoice) |
+| **Step 3** | Invoice Agent | Creates a product record in the inventory system and generates a Xero-ready sales invoice with line items, VAT, and due date | 
+//\ |
 
 ---
 

@@ -11,20 +11,56 @@ const MockAPI = (() => {
 
   // ---------- STEP 1: Lead Generation -----------------------
 
+  // ---------- MOCK DATABASE ---------------------------------
+  // Simulates Apollo's database of 250M+ contacts
+  const DATABASE = {
+    'Apex Trading Ltd': {
+      contact: { name: 'James Thornton', title: 'Head of Procurement', email: 'j.thornton@apex-trading-ltd.co.uk', phone: '+44 20 7946 0958' },
+      company: { revenue_gbp: 7400000, employees: 53, industry: 'Industrial Supplies', founded: 2012 }
+    },
+    'Global Logistics Corp': {
+      contact: { name: 'Sarah Jenkins', title: 'Director of Operations', email: 's.jenkins@globallogistics.com', phone: '+44 20 8344 1234' },
+      company: { revenue_gbp: 42000000, employees: 120, industry: 'Logistics', founded: 1998 }
+    },
+    'Swift Retail Solutions': {
+      contact: { name: 'Mark Wu', title: 'Chief Financial Officer', email: 'm.wu@swiftretail.co.uk', phone: '+44 20 5566 7788' },
+      company: { revenue_gbp: 1500000, employees: 12, industry: 'Retail Technology', founded: 2021 }
+    }
+  };
+
+  // ---------- STEP 1: Lead Generation -----------------------
+
   async function apolloEnrich(companyName) {
     await delay(rand(600, 1200));
+
+    // Check if company exists in our "database"
+    const match = DATABASE[companyName];
+
+    if (match) {
+      return {
+        contact: { ...match.contact, linkedin: `linkedin.com/in/${match.contact.name.toLowerCase().replace(' ', '-')}-${rand(1000,9999)}` },
+        company: {
+          name: companyName,
+          domain: `${companyName.toLowerCase().replace(/\s+/g, '-')}.co.uk`,
+          country: 'United Kingdom',
+          ...match.company
+        }
+      };
+    }
+
+    // Fallback to random generation if not in database
     return {
       contact: {
-        name: 'James Thornton',
-        title: 'Head of Procurement',
-        email: `j.thornton@${companyName.toLowerCase().replace(/\s+/g, '-')}.co.uk`,
-        phone: '+44 20 7946 0958',
-        linkedin: `linkedin.com/in/james-thornton-${rand(1000,9999)}`
+        name: 'Alex Rivera',
+        title: 'Senior Buyer',
+        email: `a.rivera@${companyName.toLowerCase().replace(/\s+/g, '-')}.co.uk`,
+        phone: `+44 20 ${rand(7000, 7999)} ${rand(1000, 9999)}`,
+        linkedin: `linkedin.com/in/alex-rivera-${rand(1000,9999)}`
       },
       company: {
         name: companyName,
         domain: `${companyName.toLowerCase().replace(/\s+/g, '-')}.co.uk`,
-        industry: 'Industrial Supplies',
+        industry: 'General Trading',
         employees: rand(18, 250),
         revenue_gbp: rand(3, 15) * 1e6,
         country: 'United Kingdom',

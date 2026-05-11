@@ -103,12 +103,43 @@ const App = (() => {
 
   function updateDealCard(data) {
     const card = document.getElementById('active-deal-card');
-    if (!card || data.riskScore === undefined) return;
-    const badge = card.querySelector('.deal-risk-badge');
-    if (badge) {
-      badge.textContent = data.riskScore;
-      const cls = data.riskBand === 'LOW' ? 'badge-success' : data.riskBand === 'MEDIUM' ? 'badge-warning' : 'badge-danger';
-      badge.className = `deal-risk-badge badge ${cls}`;
+    if (!card) return;
+
+    // Update Risk Badge
+    if (data.riskScore !== undefined) {
+      const badge = card.querySelector('.deal-risk-badge');
+      if (badge) {
+        badge.textContent = data.riskScore;
+        const cls = data.riskBand === 'LOW' ? 'badge-success' : data.riskBand === 'MEDIUM' ? 'badge-warning' : 'badge-danger';
+        badge.className = `deal-risk-badge badge ${cls}`;
+        badge.style.display = 'inline-flex'; // Ensure it's visible
+      }
+    }
+
+    // Update Detailed Financials on the card
+    if (data.financials) {
+      const rev = (data.financials.annual_revenue_gbp / 1e6).toFixed(1);
+      const profit = (data.financials.net_profit_margin * 100).toFixed(0);
+      
+      const statsHtml = `
+        <div class="deal-stats-grid">
+          <div class="deal-stat"><span>REV</span><strong>£${rev}M</strong></div>
+          <div class="deal-stat"><span>PRFT</span><strong>${profit}%</strong></div>
+        </div>
+        <div class="deal-reg-status">
+          <span class="dot ${data.regStatus === 'Active' ? 'success' : 'warn'}"></span>
+          Companies House: ${data.regStatus}
+        </div>
+      `;
+      
+      // Append or replace stats container
+      let statsContainer = card.querySelector('.deal-detailed-stats');
+      if (!statsContainer) {
+        statsContainer = document.createElement('div');
+        statsContainer.className = 'deal-detailed-stats';
+        card.insertBefore(statsContainer, card.querySelector('.deal-agent-tag'));
+      }
+      statsContainer.innerHTML = statsHtml;
     }
   }
 
@@ -206,6 +237,15 @@ const App = (() => {
     set('#m-employees', enriched.company.employees);
     set('#m-meeting', hubspotDeal.meeting_time);
     set('#m-dealid', hubspotDeal.deal_id);
+
+    // Preliminary Risk Calculation
+    const revenue = enriched.company.revenue_gbp;
+    const risk = revenue > 10000000 ? 'LOW' : revenue > 2000000 ? 'MEDIUM' : 'HIGH';
+    const riskEl = m.querySelector('#m-riskband');
+    if (riskEl) {
+      riskEl.textContent = risk;
+      riskEl.className = 'modal-data-value ' + (risk === 'LOW' ? 'success' : risk === 'MEDIUM' ? 'warning' : 'danger');
+    }
   }
 
   // ---- START MODAL -----------------------------------------
